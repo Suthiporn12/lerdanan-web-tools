@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณราคาและกำไรธุรกิจ (Margin Calculator)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white py-6 shadow-md border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-indigo-600 rounded-xl shadow-lg">
+                    <i data-lucide="calculator" class="w-7 h-7 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wide">ระบบคำนวนราคาขายและกำไรจากยอดขาย</h1>
+                    <p class="text-xs text-slate-400">โรงพยาบาลสัตว์เลิศอานัน (Margin-Based System)</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-300">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                <span>คำนวณตามหลัก Margin ที่ถูกต้อง</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+
+        <!-- Navigation Tabs -->
+        <div class="flex space-x-2 border-b border-slate-200 mb-6">
+            <button id="tab1-btn" onclick="switchTab('tab1')" class="py-3 px-5 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-600 transition-all flex items-center gap-2">
+                <i data-lucide="percent" class="w-4 h-4"></i>
+                1. วิเคราะห์กำไรจากราคาที่มีอยู่
+            </button>
+            <button id="tab2-btn" onclick="switchTab('tab2')" class="py-3 px-5 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all flex items-center gap-2">
+                <i data-lucide="target" class="w-4 h-4"></i>
+                2. คำนวณราคาขายจากกำไรที่ต้องการ
+            </button>
+        </div>
+
+        <!-- TAB 1: วิเคราะห์กำไรที่มีอยู่ -->
+        <div id="tab1" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Panel: Input Form -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-5 h-5 text-indigo-600"></i>
+                        ระบุข้อมูลราคาและต้นทุน
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">กรอกข้อมูลราคาเพื่อดูสัดส่วนกำไรและค่าใช้จ่ายแบบทันที</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Selling Price -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">ราคาขายหน้าร้าน (บาท)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium">฿</span>
+                            <input type="number" id="t1-price" value="500" step="any" oninput="calculateTab1()" class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-900 font-bold transition-all" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <!-- Cost -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">ต้นทุนสินค้า (บาท)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium">฿</span>
+                            <input type="number" id="t1-cost" value="331.7" step="any" oninput="calculateTab1()" class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-900 font-bold transition-all" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <!-- Employee Share % -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-sm font-semibold text-slate-700">ส่วนแบ่ง/ค่าคอมพนักงาน (% จากยอดขาย)</label>
+                            <span id="t1-share-val" class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">15%</span>
+                        </div>
+                        <input type="range" id="t1-share-slider" min="0" max="50" value="15" step="0.5" oninput="syncT1Share(this.value)" class="w-full accent-amber-500 cursor-pointer">
+                        <div class="relative mt-2">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium">%</span>
+                            <input type="number" id="t1-share-num" value="15" step="any" oninput="syncT1ShareNum(this.value)" class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-slate-900 text-sm font-medium" placeholder="0">
+                        </div>
+                    </div>
+
+                    <!-- Preset Example Button -->
+                    <div class="pt-2">
+                        <button onclick="loadExample()" class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium rounded-lg border border-slate-200 transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            โหลดตัวอย่างล่าสุด (ทุน 331.7 / ขาย 500 / ส่วนแบ่ง 15%)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Result & Analytics -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500 font-medium mb-1">ยอดขายรวม</div>
+                        <div id="t1-res-sales" class="text-lg font-extrabold text-slate-900">฿500.00</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">100.00% ของราคาขาย</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500 font-medium mb-1">ต้นทุนสินค้า</div>
+                        <div id="t1-res-cost" class="text-lg font-extrabold text-rose-600">฿331.70</div>
+                        <div id="t1-res-cost-pct" class="text-[10px] text-rose-500 mt-0.5">66.34% ของราคาขาย</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500 font-medium mb-1">จ่ายพนักงาน</div>
+                        <div id="t1-res-share" class="text-lg font-extrabold text-amber-600">฿75.00</div>
+                        <div id="t1-res-share-pct" class="text-[10px] text-amber-500 mt-0.5">15.00% ของราคาขาย</div>
+                    </div>
+                    <div id="t1-profit-card" class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 shadow-sm transition-all">
+                        <div class="text-xs text-emerald-700 font-medium mb-1">กำไรสุทธิคงเหลือ</div>
+                        <div id="t1-res-profit" class="text-lg font-extrabold text-emerald-700">฿93.30</div>
+                        <div class="mt-0.5 flex flex-col gap-0.5">
+                            <span id="t1-res-profit-pct" class="text-[10px] text-emerald-600 font-bold">18.66% Margin (จากยอดขาย)</span>
+                            <span id="t1-res-markup-pct" class="text-[10px] text-teal-700 font-bold bg-teal-100/70 px-1.5 py-0.5 rounded w-fit">28.13% Markup (จากต้นทุน)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Alert Box -->
+                <div id="t1-status-box" class="p-4 rounded-xl border flex items-start gap-3 transition-all bg-emerald-50 border-emerald-200 text-emerald-800">
+                    <i id="t1-status-icon" data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <h4 id="t1-status-title" class="font-bold text-sm">โครงสร้างกำไรอยู่ในเกณฑ์ดี</h4>
+                        <p id="t1-status-desc" class="text-xs mt-0.5 opacity-90">คุณเหลือกำไรสุทธิ 18.66% เพียงพอต่อการครอบคลุมค่าใช้จ่ายดำเนินงานอื่นๆ</p>
+                    </div>
+                </div>
+
+                <!-- Chart & Breakdown -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-5 flex justify-center">
+                        <div class="w-48 h-48 relative">
+                            <canvas id="t1-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="md:col-span-7 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-800 border-b pb-2">รายละเอียดส่วนแบ่งต่อการขาย 1 ชิ้น</h3>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="flex items-center gap-1.5 text-slate-600">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                ต้นทุนสินค้า (Cost)
+                            </span>
+                            <span id="t1-break-cost" class="font-semibold text-slate-800">฿331.70 (66.34%)</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="flex items-center gap-1.5 text-slate-600">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                ส่วนแบ่งพนักงาน (Commission)
+                            </span>
+                            <span id="t1-break-share" class="font-semibold text-slate-800">฿75.00 (15.00%)</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs pt-1 border-t">
+                            <span class="flex items-center gap-1.5 font-bold text-slate-800">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                กำไรสุทธิบริษัท (Net Profit)
+                            </span>
+                            <span id="t1-break-profit" class="font-bold text-emerald-600">฿93.30 (18.66%)</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs pt-2 border-t border-dashed border-slate-200">
+                            <span class="flex items-center gap-1.5 text-slate-600">
+                                <i data-lucide="trending-up" class="w-3.5 h-3.5 text-teal-600"></i>
+                                อัตรากำไรจากต้นทุน (Markup)
+                            </span>
+                            <span id="t1-break-markup" class="font-bold text-teal-700">28.13% ของต้นทุน</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: คำนวณราคาขายจากเป้าหมาย -->
+        <div id="tab2" class="grid grid-cols-1 lg:grid-cols-12 gap-8 hidden">
+            <!-- Left Panel: Input Form -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="target" class="w-5 h-5 text-indigo-600"></i>
+                        ตั้งเป้าหมายกำไรที่ต้องการ
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">ระบบจะคำนวณราคาขายที่ถูกต้องเพื่อไม่ให้ขาดทุนตามหลัก Margin</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Cost -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">ต้นทุนสินค้า (บาท)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium">฿</span>
+                            <input type="number" id="t2-cost" value="60" step="any" oninput="calculateTab2()" class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-900 font-bold transition-all" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <!-- Employee Share % -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">ส่วนแบ่งพนักงาน (% จากยอดขาย)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium">%</span>
+                            <input type="number" id="t2-share" value="15" step="any" oninput="calculateTab2()" class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-slate-900 font-bold transition-all" placeholder="0">
+                        </div>
+                    </div>
+
+                    <!-- Target Profit Margin % -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">กำไรสุทธิที่ต้องการ (% Net Margin)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium">%</span>
+                            <input type="number" id="t2-target-margin" value="20" step="any" oninput="calculateTab2()" class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 font-bold transition-all" placeholder="0">
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">*คิดเป็น % สัดส่วนจากยอดขายรวม</p>
+                    </div>
+
+                    <!-- Markup Target Box -->
+                    <div class="p-3 bg-teal-50 rounded-xl border border-teal-200 flex justify-between items-center text-xs">
+                        <span class="text-teal-900 font-medium">คิดเป็นกำไรจากต้นทุน (Markup):</span>
+                        <span id="t2-res-markup-calc" class="font-extrabold text-teal-700 text-sm">30.77%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Target Pricing Result -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- Highlight Result Card -->
+                <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 p-6 rounded-2xl text-white shadow-xl border border-indigo-800">
+                    <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold mb-2 flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                        ราคาขายที่ควรตั้งแนะนำ (Recommended Selling Price)
+                    </div>
+                    <div id="t2-res-recommended-price" class="text-4xl font-black text-amber-400 tracking-tight">
+                        ฿92.31
+                    </div>
+                    <p class="text-xs text-indigo-200 mt-2">
+                        ตั้งราคานี้จะช่วยให้คุณจ่ายส่วนแบ่งพนักงาน <span id="t2-text-share">15%</span> และเหลือกำไรสุทธิเข้าบริษัท <span id="t2-text-margin">20%</span> ได้ตามเป้าหมายพอดี
+                    </p>
+                </div>
+
+                <!-- Breakdown Cards -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
+                        <div class="text-xs text-slate-500 font-medium">ต้นทุนสินค้า</div>
+                        <div id="t2-res-cost" class="text-base font-bold text-slate-800 mt-1">฿60.00</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
+                        <div class="text-xs text-amber-600 font-medium">จ่ายพนักงาน</div>
+                        <div id="t2-res-share" class="text-base font-bold text-amber-600 mt-1">฿13.85</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
+                        <div class="text-xs text-emerald-600 font-medium">กำไรสุทธิบริษัท</div>
+                        <div id="t2-res-profit" class="text-base font-bold text-emerald-600 mt-1">฿18.46</div>
+                    </div>
+                </div>
+
+                <!-- Formula Info Box -->
+                <div class="bg-indigo-50/60 p-5 rounded-2xl border border-indigo-100 space-y-2">
+                    <h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4 text-indigo-600"></i>
+                        สูตรคำนวณการตั้งราคาแบบ Margin
+                    </h4>
+                    <p class="text-xs text-indigo-950 font-mono bg-white p-3 rounded-lg border border-indigo-200/60">
+                        ราคาขาย = ต้นทุน / (1 - %ส่วนแบ่ง - %กำไรที่ต้องการ)
+                    </p>
+                    <p class="text-xs text-slate-600 pt-1">
+                        สูตรนี้ช่วยป้องกันไม่ให้ขาดทุนเวลาให้ส่วนแบ่งหรือจัดโปรโมชันลดราคา เพราะสัดส่วนเปอร์เซ็นต์ทั้งหมดจะถูกคำนวณจากยอดขายจริงเต็ม 100%
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        <p>© ระบบคำนวณโครงสร้างราคาเพื่อการบริหารธุรกิจอย่างปลอดภัย | พัฒนาตามหลักการเงินMargin</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Global Chart Variable
+        let chartInstance = null;
+
+        // Function to render/update Chart.js doughnut chart
+        function updateChart(cost, share, profit) {
+            const ctx = document.getElementById('t1-chart');
+            if (!ctx) return;
+
+            const data = {
+                labels: ['ต้นทุนสินค้า (Cost)', 'ส่วนแบ่งพนักงาน (Commission)', 'กำไรสุทธิ (Net Profit)'],
+                datasets: [{
+                    data: [cost, share, Math.max(0, profit)],
+                    backgroundColor: ['#ef4444', '#f59e0b', '#10b981'],
+                    hoverOffset: 4,
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            };
+
+            if (chartInstance) {
+                chartInstance.data = data;
+                chartInstance.update();
+            } else {
+                chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        return `${label}: ฿${value.toFixed(2)}`;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+        }
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            document.getElementById('tab1').classList.add('hidden');
+            document.getElementById('tab2').classList.add('hidden');
+            
+            document.getElementById('tab1-btn').className = "py-3 px-5 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all flex items-center gap-2";
+            document.getElementById('tab2-btn').className = "py-3 px-5 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all flex items-center gap-2";
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId + '-btn').className = "py-3 px-5 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-600 transition-all flex items-center gap-2";
+
+            if(tabId === 'tab1') {
+                calculateTab1();
+            } else {
+                calculateTab2();
+            }
+        }
+
+        // Sync Sliders for TAB 1
+        function syncT1Share(val) {
+            document.getElementById('t1-share-num').value = val;
+            document.getElementById('t1-share-val').innerText = val + '%';
+            calculateTab1();
+        }
+
+        function syncT1ShareNum(val) {
+            if (val < 0) val = 0;
+            if (val > 100) val = 100;
+            document.getElementById('t1-share-slider').value = val;
+            document.getElementById('t1-share-val').innerText = val + '%';
+            calculateTab1();
+        }
+
+        function loadExample() {
+            document.getElementById('t1-price').value = 500;
+            document.getElementById('t1-cost').value = 331.7;
+            syncT1Share(15);
+        }
+
+        // Calculate TAB 1 (Current Profit Analysis)
+        function calculateTab1() {
+            const price = parseFloat(document.getElementById('t1-price').value) || 0;
+            const cost = parseFloat(document.getElementById('t1-cost').value) || 0;
+            const sharePct = parseFloat(document.getElementById('t1-share-num').value) || 0;
+
+            if (price <= 0) {
+                return;
+            }
+
+            const shareAmount = price * (sharePct / 100);
+            const profitAmount = price - cost - shareAmount;
+
+            const costPct = (cost / price) * 100;
+            const profitPct = (profitAmount / price) * 100;
+            const markupPct = cost > 0 ? (profitAmount / cost) * 100 : 0;
+
+            // Update UI Numbers
+            document.getElementById('t1-res-sales').innerText = `฿${price.toFixed(2)}`;
+            document.getElementById('t1-res-cost').innerText = `฿${cost.toFixed(2)}`;
+            document.getElementById('t1-res-cost-pct').innerText = `${costPct.toFixed(2)}% ของราคาขาย`;
+            
+            document.getElementById('t1-res-share').innerText = `฿${shareAmount.toFixed(2)}`;
+            document.getElementById('t1-res-share-pct').innerText = `${sharePct.toFixed(2)}% ของราคาขาย`;
+
+            document.getElementById('t1-res-profit').innerText = `฿${profitAmount.toFixed(2)}`;
+            document.getElementById('t1-res-profit-pct').innerText = `${profitPct.toFixed(2)}% Margin (จากยอดขาย)`;
+            document.getElementById('t1-res-markup-pct').innerText = `${markupPct.toFixed(2)}% Markup (จากต้นทุน)`;
+
+            // Breakdown List
+            document.getElementById('t1-break-cost').innerText = `฿${cost.toFixed(2)} (${costPct.toFixed(2)}%)`;
+            document.getElementById('t1-break-share').innerText = `฿${shareAmount.toFixed(2)} (${sharePct.toFixed(2)}%)`;
+            document.getElementById('t1-break-profit').innerText = `฿${profitAmount.toFixed(2)} (${profitPct.toFixed(2)}%)`;
+            document.getElementById('t1-break-markup').innerText = `${markupPct.toFixed(2)}% ของต้นทุน`;
+
+            // Update Status Box & Colors
+            const statusBox = document.getElementById('t1-status-box');
+            const profitCard = document.getElementById('t1-profit-card');
+            const statusTitle = document.getElementById('t1-status-title');
+            const statusDesc = document.getElementById('t1-status-desc');
+
+            if (profitAmount < 0) {
+                // ขาดทุน
+                statusBox.className = "p-4 rounded-xl border flex items-start gap-3 transition-all bg-rose-50 border-rose-200 text-rose-800";
+                profitCard.className = "bg-rose-50 p-4 rounded-xl border border-rose-200 shadow-sm transition-all";
+                document.getElementById('t1-res-profit').className = "text-lg font-extrabold text-rose-700";
+                document.getElementById('t1-res-profit-pct').className = "text-[10px] text-rose-600 font-bold";
+                document.getElementById('t1-res-markup-pct').className = "text-[10px] text-rose-700 font-bold bg-rose-100 px-1.5 py-0.5 rounded w-fit mt-0.5";
+                
+                statusTitle.innerText = "เตือนภัย: โครงสร้างราคานี้ทำให้ธุรกิจขาดทุน!";
+                statusDesc.innerText = `คุณกำลังขาดทุนชิ้นละ ฿${Math.abs(profitAmount).toFixed(2)} (${Math.abs(profitPct).toFixed(2)}%) เนื่องจากต้นทุนและค่าคอมมิชชันสูงเกินราคาขาย`;
+            } else if (profitPct < 10) {
+                // กำไรน้อยไป
+                statusBox.className = "p-4 rounded-xl border flex items-start gap-3 transition-all bg-amber-50 border-amber-200 text-amber-800";
+                profitCard.className = "bg-amber-50 p-4 rounded-xl border border-amber-200 shadow-sm transition-all";
+                document.getElementById('t1-res-profit').className = "text-lg font-extrabold text-amber-700";
+                document.getElementById('t1-res-profit-pct').className = "text-[10px] text-amber-600 font-bold";
+                document.getElementById('t1-res-markup-pct').className = "text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.5 rounded w-fit mt-0.5";
+
+                statusTitle.innerText = "ระวัง: อัตรากำไรสุทธิต่ำเกินไป (น้อยกว่า 10%)";
+                statusDesc.innerText = `เหลือกำไรเพียง ${profitPct.toFixed(2)}% (Markup ${markupPct.toFixed(2)}%) อาจไม่พอจ่ายค่าใช้จ่ายประจำอื่นๆ`;
+            } else {
+                // กำไรดี
+                statusBox.className = "p-4 rounded-xl border flex items-start gap-3 transition-all bg-emerald-50 border-emerald-200 text-emerald-800";
+                profitCard.className = "bg-emerald-50 p-4 rounded-xl border border-emerald-200 shadow-sm transition-all";
+                document.getElementById('t1-res-profit').className = "text-lg font-extrabold text-emerald-700";
+                document.getElementById('t1-res-profit-pct').className = "text-[10px] text-emerald-600 font-bold";
+                document.getElementById('t1-res-markup-pct').className = "text-[10px] text-teal-700 font-bold bg-teal-100/70 px-1.5 py-0.5 rounded w-fit mt-0.5";
+
+                statusTitle.innerText = "โครงสร้างกำไรอยู่ในเกณฑ์ดี";
+                statusDesc.innerText = `เหลือกำไรสุทธิ ${profitPct.toFixed(2)}% (คิดเป็น Markup ${markupPct.toFixed(2)}% จากต้นทุน) เป็นอัตรากำไรที่ค่อนข้างปลอดภัย`;
+            }
+
+            // Update Chart
+            updateChart(Math.max(0, cost), Math.max(0, shareAmount), Math.max(0, profitAmount));
+        }
+
+        // Calculate TAB 2 (Target Pricing)
+        function calculateTab2() {
+            const cost = parseFloat(document.getElementById('t2-cost').value) || 0;
+            const sharePct = parseFloat(document.getElementById('t2-share').value) || 0;
+            const targetMarginPct = parseFloat(document.getElementById('t2-target-margin').value) || 0;
+
+            document.getElementById('t2-text-share').innerText = `${sharePct}%`;
+            document.getElementById('t2-text-margin').innerText = `${targetMarginPct}%`;
+
+            const totalRatio = (sharePct + targetMarginPct) / 100;
+
+            if (totalRatio >= 1) {
+                document.getElementById('t2-res-recommended-price').innerText = "ตั้งราคาไม่ได้ (% เกิน 100%)";
+                document.getElementById('t2-res-cost').innerText = "฿-";
+                document.getElementById('t2-res-share').innerText = "฿-";
+                document.getElementById('t2-res-profit').innerText = "฿-";
+                document.getElementById('t2-res-markup-calc').innerText = "-";
+                return;
+            }
+
+            // Target Price Formula = Cost / (1 - %Share - %TargetMargin)
+            const recommendedPrice = cost / (1 - totalRatio);
+            const shareAmount = recommendedPrice * (sharePct / 100);
+            const profitAmount = recommendedPrice * (targetMarginPct / 100);
+            const markupPct = cost > 0 ? (profitAmount / cost) * 100 : 0;
+
+            document.getElementById('t2-res-recommended-price').innerText = `฿${recommendedPrice.toFixed(2)}`;
+            document.getElementById('t2-res-cost').innerText = `฿${cost.toFixed(2)}`;
+            document.getElementById('t2-res-share').innerText = `฿${shareAmount.toFixed(2)}`;
+            document.getElementById('t2-res-profit').innerText = `฿${profitAmount.toFixed(2)}`;
+            document.getElementById('t2-res-markup-calc').innerText = `${markupPct.toFixed(2)}%`;
+        }
+
+        // Window Load Initial Calculator
+        window.onload = function() {
+            calculateTab1();
+        };
+    </script>
+</body>
+</html>
